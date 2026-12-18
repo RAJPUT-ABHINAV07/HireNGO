@@ -1,0 +1,4 @@
+import { Mail, MapPin } from "lucide-react";
+export default function ContactPage() {
+  return <section className="section"><div className="container max-w-3xl text-center"><p className="eyebrow">Contact</p><h1 className="mt-3 section-title">Get in touch</h1><p className="mt-5 text-slate-600">This demonstration page provides the project contact information shown in the website.</p><div className="mt-8 grid gap-5 sm:grid-cols-2"><article className="card"><Mail className="mx-auto text-secondary"/><h2 className="mt-3 font-bold">Email</h2><p className="mt-2 text-slate-600">contact@hirengo.org</p></article><article className="card"><MapPin className="mx-auto text-secondary"/><h2 className="mt-3 font-bold">Location</h2><p className="mt-2 text-slate-600">India</p></article></div></div></section>;
+}
