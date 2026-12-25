@@ -6,6 +6,7 @@ const links = [
   ["/", "Home"],
   ["/about", "About Us"],
   ["/opportunities", "Opportunities"],
+  ["/jobs", "Jobs"],
   ["/ngo-partners", "NGO Partners"],
   ["/contact", "Contact"],
 ];

@@ -1,14 +1,35 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Building2, MapPin } from "lucide-react";
-import { categories, opportunities } from "../data/opportunities";
+import { categories } from "../data/opportunities";
+import { getJobs } from "../services/jobService";
 
 export default function OpportunitiesPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
-  const filtered = useMemo(() => opportunities.filter((item) => {
-    const text = `${item.title} ${item.ngo} ${item.location} ${item.description}`.toLowerCase();
-    return (!category || item.category === category) && (!query.trim() || text.includes(query.trim().toLowerCase()));
-  }), [query, category]);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      setLoading(true);
+      try {
+        const data = await getJobs({
+          search: query,
+          cause: category,
+          limit: 50,
+        });
+        setJobs(data.jobs || []);
+      } catch {
+        setJobs([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const timeout = window.setTimeout(fetchJobs, 250);
+    return () => window.clearTimeout(timeout);
+  }, [query, category]);
 
   return (
     <section className="section bg-light">
@@ -24,15 +45,19 @@ export default function OpportunitiesPage() {
           <button type="button" onClick={() => { setQuery(""); setCategory(""); }} className="btn-primary">Reset</button>
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((item) => (
-            <article key={item.title} className="card">
-              <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-secondary">{item.category}</span>
-              <h2 className="mt-5 text-xl font-bold">{item.title}</h2>
-              <p className="mt-3 text-sm text-slate-600">{item.description}</p>
-              <div className="mt-5 flex flex-col gap-2 text-sm text-slate-500"><span className="flex items-center gap-2"><Building2 size={16} />{item.ngo}</span><span className="flex items-center gap-2"><MapPin size={16} />{item.location}</span></div>
-            </article>
+          {jobs.map((job) => (
+            <Link key={job._id} to={`/jobs/${job._id}`} className="card">
+              <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-secondary">{job.cause}</span>
+              <h2 className="mt-5 text-xl font-bold">{job.title}</h2>
+              <p className="mt-3 text-sm text-slate-600">{job.description}</p>
+              <div className="mt-5 flex flex-col gap-2 text-sm text-slate-500">
+                <span className="flex items-center gap-2"><Building2 size={16} />{job.organization}</span>
+                <span className="flex items-center gap-2"><MapPin size={16} />{job.city}</span>
+              </div>
+            </Link>
           ))}
-          {!filtered.length && <p className="card col-span-full">No matching sample opportunities.</p>}
+          {loading && <p className="card col-span-full">Loading opportunities...</p>}
+          {!loading && !jobs.length && <p className="card col-span-full">No matching opportunities.</p>}
         </div>
       </div>
     </section>

@@ -1,18 +1,37 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Search, MapPin, Building2 } from "lucide-react";
 import NGOPartners from "../components/NGOPartners";
 import ImpactMetrics from "../components/ImpactMetrics";
-import { categories, opportunities } from "../data/opportunities";
+import { categories } from "../data/opportunities";
+import { getJobs } from "../services/jobService";
 
 export default function Home() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [submittedCategory, setSubmittedCategory] = useState("");
-  const filtered = useMemo(() => opportunities.filter((item) => {
-    const text = `${item.title} ${item.ngo} ${item.location} ${item.description}`.toLowerCase();
-    return (!submittedCategory || item.category === submittedCategory) && (!submittedQuery || text.includes(submittedQuery.toLowerCase()));
-  }), [submittedQuery, submittedCategory]);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      setLoading(true);
+      try {
+        const data = await getJobs({
+          search: submittedQuery,
+          cause: submittedCategory,
+          limit: 6,
+        });
+        setJobs(data.jobs || []);
+      } catch {
+        setJobs([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchJobs();
+  }, [submittedQuery, submittedCategory]);
 
   function search(event) {
     event.preventDefault();
@@ -62,15 +81,16 @@ export default function Home() {
             {(submittedQuery || submittedCategory) && <button onClick={reset} className="text-sm font-bold text-secondary underline">Reset filters</button>}
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((item) => (
-              <article key={item.title} className="card">
-                <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-secondary">{item.category}</span>
-                <h3 className="mt-5 text-xl font-bold">{item.title}</h3>
-                <p className="mt-3 text-sm text-slate-600">{item.description}</p>
-                <div className="mt-5 flex flex-col gap-2 text-sm text-slate-500"><span className="flex items-center gap-2"><Building2 size={16} />{item.ngo}</span><span className="flex items-center gap-2"><MapPin size={16} />{item.location}</span></div>
-              </article>
+            {jobs.map((job) => (
+              <Link key={job._id} to={`/jobs/${job._id}`} className="card">
+                <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-secondary">{job.cause}</span>
+                <h3 className="mt-5 text-xl font-bold">{job.title}</h3>
+                <p className="mt-3 text-sm text-slate-600">{job.description}</p>
+                <div className="mt-5 flex flex-col gap-2 text-sm text-slate-500"><span className="flex items-center gap-2"><Building2 size={16} />{job.organization}</span><span className="flex items-center gap-2"><MapPin size={16} />{job.city}</span></div>
+              </Link>
             ))}
-            {!filtered.length && <p className="card col-span-full text-slate-600">No matching sample opportunities. Try a different keyword or category.</p>}
+            {loading && <p className="card col-span-full text-slate-600">Loading opportunities...</p>}
+            {!loading && !jobs.length && <p className="card col-span-full text-slate-600">No matching opportunities. Try a different keyword or category.</p>}
           </div>
         </div>
       </section>

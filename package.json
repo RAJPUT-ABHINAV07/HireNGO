@@ -6,5 +6,11 @@
     "build": "npm --prefix client run build",
     "lint": "npm --prefix client run lint",
     "server": "npm --prefix server run dev"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
   }
 }
